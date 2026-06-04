@@ -1,7 +1,7 @@
 {
   "id": "file-tree-filter",
   "name": "File Tree Filter",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "minAppVersion": "0.15.0",
   "description": "Adds a filter box under Obsidian's native file explorer.",
   "author": "tzrae",

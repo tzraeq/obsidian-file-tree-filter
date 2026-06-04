@@ -1,4 +1,10 @@
-import { Plugin, TAbstractFile, TFile, TFolder } from "obsidian";
+import {
+  Plugin,
+  SearchComponent,
+  TAbstractFile,
+  TFile,
+  TFolder
+} from "obsidian";
 import { pinyin } from "pinyin-pro";
 
 const FILE_EXPLORER_VIEW_TYPE = "file-explorer";
@@ -16,6 +22,7 @@ interface ExplorerState {
   navEl: HTMLElement;
   wrapperEl: HTMLElement;
   resultsEl: HTMLElement;
+  searchComponent: SearchComponent;
   inputEl: HTMLInputElement;
   query: string;
   inputTimer: number | null;
@@ -217,29 +224,20 @@ export default class FileTreeFilterPlugin extends Plugin {
     const wrapperEl = document.createElement("div");
     wrapperEl.className = WRAPPER_CLASS;
 
-    const controlEl = document.createElement("div");
-    controlEl.className = "file-tree-filter-control";
+    const searchComponent = new SearchComponent(wrapperEl);
+    searchComponent.setPlaceholder("过滤文件和文件夹");
+    searchComponent.inputEl.classList.add("file-tree-filter-input");
+    searchComponent.inputEl.parentElement?.classList.add(
+      "file-tree-filter-search",
+      "global-search-input-container"
+    );
+    searchComponent.inputEl.setAttribute("aria-label", "Filter files and folders");
+    searchComponent.clearButtonEl.setAttribute(
+      "aria-label",
+      "Clear file tree filter"
+    );
 
-    const labelEl = document.createElement("span");
-    labelEl.className = "file-tree-filter-label";
-    labelEl.setText("filter");
-
-    const inputEl = document.createElement("input");
-    inputEl.className = "file-tree-filter-input";
-    inputEl.type = "search";
-    inputEl.spellcheck = false;
-    inputEl.autocomplete = "off";
-    inputEl.placeholder = "过滤文件和文件夹";
-    inputEl.setAttribute("aria-label", "Filter files and folders");
-
-    const clearButtonEl = document.createElement("button");
-    clearButtonEl.className = "file-tree-filter-clear";
-    clearButtonEl.type = "button";
-    clearButtonEl.setText("x");
-    clearButtonEl.setAttribute("aria-label", "Clear file tree filter");
-
-    controlEl.append(labelEl, inputEl, clearButtonEl);
-    wrapperEl.append(controlEl);
+    const inputEl = searchComponent.inputEl;
 
     const resultsEl = document.createElement("div");
     resultsEl.className = RESULTS_CLASS;
@@ -253,19 +251,20 @@ export default class FileTreeFilterPlugin extends Plugin {
       navEl,
       wrapperEl,
       resultsEl,
+      searchComponent,
       inputEl,
       query: "",
       inputTimer: null,
       disposed: false
     };
 
-    this.registerDomEvent(inputEl, "input", () => {
+    searchComponent.onChange((value) => {
       if (state.inputTimer !== null) {
         window.clearTimeout(state.inputTimer);
       }
 
       state.inputTimer = window.setTimeout(() => {
-        this.setQuery(state, inputEl.value);
+        this.setQuery(state, value);
       }, 90);
     });
 
@@ -281,10 +280,6 @@ export default class FileTreeFilterPlugin extends Plugin {
     this.registerDomEvent(inputEl, "mousedown", (event) =>
       event.stopPropagation()
     );
-
-    this.registerDomEvent(clearButtonEl, "click", () => {
-      this.resetFilter(state, true);
-    });
 
     this.states.set(navEl, state);
   }
@@ -319,7 +314,7 @@ export default class FileTreeFilterPlugin extends Plugin {
   }
 
   private resetFilter(state: ExplorerState, focusInput = false) {
-    state.inputEl.value = "";
+    state.searchComponent.setValue("");
     this.setQuery(state, "");
 
     if (focusInput) {
