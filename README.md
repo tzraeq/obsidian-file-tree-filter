@@ -1,25 +1,58 @@
 # File Tree Filter
 
-Adds a filter input below Obsidian's native file explorer. Type part of a file
-or folder name to show a filtered tree of matching files and folders. Chinese
-names can also be matched by full pinyin or pinyin initials.
+Obsidian file explorer filter plugin. It adds a filter input below the native
+file explorer and shows a temporary filtered tree while searching.
 
-When a file or folder matches, the plugin shows that item and its folder chain
-up to the vault root. While filtering, the native file explorer is hidden and a
-temporary filtered tree is rendered in the same panel.
+## 使用
 
-## Build
+### 安装
+
+Clone this repository into your vault plugin folder:
+
+```bash
+cd Vault/.obsidian/plugins
+git clone https://github.com/your-name/obsidian-file-tree-filter.git obsidian-file-tree-filter
+```
+
+Then open Obsidian and enable **File Tree Filter** in **Settings -> Community
+plugins**.
+
+The repository includes `main.js`, `manifest.json`, and `styles.css`, so users
+do not need to build it before enabling the plugin.
+
+### 过滤
+
+Type in the filter box below the file explorer. The plugin will show matching
+files and folders, including their folder chain up to the vault root.
+
+Supported matching:
+
+- File and folder name matching
+- Whitespace-insensitive matching
+- Chinese full pinyin matching, such as `知识管理` -> `zhishiguanli`
+- Chinese pinyin initials matching, such as `知识管理` -> `zsgl`
+
+Clicking a file opens it in a new tab. Clicking a folder clears the filter and
+focuses that folder in the native file explorer.
+
+## 开发
+
+Install dependencies:
 
 ```bash
 npm install
+```
+
+Build the plugin:
+
+```bash
 npm run build
 ```
 
-Copy `main.js`, `manifest.json`, and `styles.css` to an Obsidian plugin folder,
-for example:
+To test locally, copy the runtime files to your vault plugin folder:
 
 ```text
-Vault/.obsidian/plugins/file-tree-filter/
+main.js
+manifest.json
+styles.css
 ```
-
-Then enable **File Tree Filter** in Obsidian.
