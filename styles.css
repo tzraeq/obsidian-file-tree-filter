@@ -1,0 +1,115 @@
+.view-content.file-tree-filter-nav {
+  position: relative;
+}
+
+.view-content.file-tree-filter-nav > .nav-files-container {
+  padding-bottom: 44px;
+}
+
+.file-tree-filter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 6px 8px 8px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+}
+
+.file-tree-filter-control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 28px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+
+.file-tree-filter-control:focus-within {
+  border-color: var(--background-modifier-border-focus);
+}
+
+.file-tree-filter-label {
+  flex: 0 0 auto;
+  padding: 0 7px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.file-tree-filter-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+
+.file-tree-filter-input:focus {
+  box-shadow: none;
+}
+
+.file-tree-filter-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.file-tree-filter-clear:hover {
+  color: var(--text-normal);
+}
+
+.file-tree-filter-results {
+  position: absolute;
+  top: var(--file-tree-filter-nav-top, 0);
+  right: 0;
+  bottom: 42px;
+  left: 0;
+  z-index: 20;
+  display: none;
+  padding: 4px 0 6px;
+  overflow: auto;
+  background: var(--background-primary);
+}
+
+.file-tree-filter-active > .nav-files-container {
+  display: none !important;
+}
+
+.file-tree-filter-active > .file-tree-filter-results {
+  display: block;
+}
+
+.file-tree-filter-meta,
+.file-tree-filter-empty {
+  padding: 6px 12px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.file-tree-filter-tree {
+  padding-bottom: 8px;
+}
+
+.file-tree-filter-match > .tree-item-self > .tree-item-inner {
+  color: var(--text-accent);
+}
+
+.file-tree-filter-target-flash {
+  background-color: rgba(var(--color-accent-rgb), 0.18) !important;
+}
