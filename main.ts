@@ -6,6 +6,7 @@ import {
   TFolder
 } from "obsidian";
 import { pinyin } from "pinyin-pro";
+import { t } from "./i18n";
 
 const FILE_EXPLORER_VIEW_TYPE = "file-explorer";
 const WRAPPER_CLASS = "file-tree-filter";
@@ -70,7 +71,7 @@ export default class FileTreeFilterPlugin extends Plugin {
   async onload() {
     this.statusBarEl = this.addStatusBarItem();
     this.statusBarEl.setText("FTF");
-    this.statusBarEl.setAttribute("aria-label", "File Tree Filter loaded");
+    this.statusBarEl.setAttribute("aria-label", t("statusLoaded"));
 
     this.registerEvent(
       this.app.workspace.on("layout-change", () => this.scheduleMountAll(100))
@@ -225,23 +226,23 @@ export default class FileTreeFilterPlugin extends Plugin {
     wrapperEl.className = WRAPPER_CLASS;
 
     const searchComponent = new SearchComponent(wrapperEl);
-    searchComponent.setPlaceholder("过滤文件和文件夹");
+    searchComponent.setPlaceholder(t("searchPlaceholder"));
     searchComponent.inputEl.classList.add("file-tree-filter-input");
     searchComponent.inputEl.parentElement?.classList.add(
       "file-tree-filter-search",
       "global-search-input-container"
     );
-    searchComponent.inputEl.setAttribute("aria-label", "Filter files and folders");
+    searchComponent.inputEl.setAttribute("aria-label", t("searchAriaLabel"));
     searchComponent.clearButtonEl.setAttribute(
       "aria-label",
-      "Clear file tree filter"
+      t("clearSearchAriaLabel")
     );
 
     const inputEl = searchComponent.inputEl;
 
     const resultsEl = document.createElement("div");
     resultsEl.className = RESULTS_CLASS;
-    resultsEl.setAttribute("aria-label", "Filtered file tree");
+    resultsEl.setAttribute("aria-label", t("resultsAriaLabel"));
 
     contentEl.append(wrapperEl, resultsEl);
     contentEl.classList.add(NAV_CLASS);
@@ -330,14 +331,14 @@ export default class FileTreeFilterPlugin extends Plugin {
     if (model.matchCount === 0) {
       const emptyEl = document.createElement("div");
       emptyEl.className = "file-tree-filter-empty";
-      emptyEl.setText("没有匹配的文件或文件夹");
+      emptyEl.setText(t("noMatches"));
       state.resultsEl.append(emptyEl);
       return;
     }
 
     const metaEl = document.createElement("div");
     metaEl.className = "file-tree-filter-meta";
-    metaEl.setText(`${model.matchCount} 个匹配`);
+    metaEl.setText(t("matchCount", { count: model.matchCount }));
     state.resultsEl.append(metaEl);
 
     const rootEl = document.createElement("div");
