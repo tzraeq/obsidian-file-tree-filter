@@ -1,4 +1,5 @@
 import {
+  getAllTags,
   Plugin,
   SearchComponent,
   TAbstractFile,
@@ -17,6 +18,12 @@ const MATCH_CLASS = "file-tree-filter-match";
 const TARGET_FLASH_CLASS = "file-tree-filter-target-flash";
 
 type NodeType = "folder" | "file";
+type QueryMode = "name" | "tag";
+
+interface ParsedQuery {
+  mode: QueryMode;
+  text: string;
+}
 
 interface ExplorerState {
   contentEl: HTMLElement;
@@ -89,6 +96,9 @@ export default class FileTreeFilterPlugin extends Plugin {
     );
     this.registerEvent(
       this.app.vault.on("rename", () => this.refreshActiveFilters())
+    );
+    this.registerEvent(
+      this.app.metadataCache.on("changed", () => this.refreshActiveFilters())
     );
 
     this.mountAfterLayout();
@@ -355,6 +365,7 @@ export default class FileTreeFilterPlugin extends Plugin {
   }
 
   private buildFilteredTree(query: string): FilteredTree {
+    const parsedQuery = this.parseQuery(query);
     const root = createNode({
       path: "",
       name: "",
@@ -370,7 +381,7 @@ export default class FileTreeFilterPlugin extends Plugin {
         continue;
       }
 
-      const matched = this.matchesName(file.name, query);
+      const matched = this.matchesFile(file, parsedQuery);
 
       if (!matched) {
         continue;
@@ -612,6 +623,28 @@ export default class FileTreeFilterPlugin extends Plugin {
     return this.normalizeText(text).replace(/\s+/g, "");
   }
 
+  private parseQuery(query: string): ParsedQuery {
+    if (query.startsWith("#")) {
+      return {
+        mode: "tag",
+        text: this.normalizeSearchKey(query.slice(1))
+      };
+    }
+
+    return {
+      mode: "name",
+      text: query
+    };
+  }
+
+  private matchesFile(file: TAbstractFile, query: ParsedQuery) {
+    if (query.mode === "tag") {
+      return file instanceof TFile && this.matchesTags(file, query.text);
+    }
+
+    return this.matchesName(file.name, query.text);
+  }
+
   private matchesName(name: string, normalizedQuery: string) {
     if (!normalizedQuery) {
       return true;
@@ -622,6 +655,28 @@ export default class FileTreeFilterPlugin extends Plugin {
     return this.getSearchKeys(name).some(
       (key) => key.includes(normalizedQuery) || key.includes(compactQuery)
     );
+  }
+
+  private matchesTags(file: TFile, normalizedTagQuery: string) {
+    const cache = this.app.metadataCache.getFileCache(file);
+
+    if (!cache) {
+      return false;
+    }
+
+    const tags = getAllTags(cache) ?? [];
+
+    if (!normalizedTagQuery) {
+      return tags.length > 0;
+    }
+
+    return tags.some((tag) => {
+      const tagText = tag.replace(/^#/, "");
+
+      return this.getSearchKeys(tagText).some((key) =>
+        key.includes(normalizedTagQuery)
+      );
+    });
   }
 
   private getSearchKeys(name: string) {
