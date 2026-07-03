@@ -7,6 +7,8 @@
 }
 
 .file-tree-filter {
+  --file-tree-filter-background: var(--background-secondary);
+
   position: absolute;
   left: 0;
   right: 0;
@@ -14,7 +16,7 @@
   z-index: 30;
   padding: 6px 8px 8px;
   border-top: 1px solid var(--background-modifier-border);
-  background: var(--background-primary);
+  background: var(--file-tree-filter-background);
 }
 
 .file-tree-filter .search-input-container {
@@ -39,7 +41,7 @@
   display: none;
   padding: 4px 0 6px;
   overflow: auto;
-  background: var(--background-primary);
+  background: var(--background-secondary);
 }
 
 .file-tree-filter-active > .nav-files-container {
